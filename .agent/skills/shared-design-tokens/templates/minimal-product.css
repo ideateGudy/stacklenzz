@@ -1,0 +1,53 @@
+/* Preset: minimal-product (balanced spacing + crisp hairline borders) */
+:root {
+  color-scheme: light dark;
+
+  /* Neutrals */
+  --color-bg: #fafafa;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f1f1f2;
+  --color-surface-contrast: #111113;
+  --color-text: #111113;
+  --color-text-muted: #52525b;
+  --color-text-on-contrast: #fafafa;
+  --color-border: rgba(17, 17, 19, 0.1);
+
+  /* Brand */
+  --color-primary: #111113;
+  --color-accent: #0f766e;
+  --color-accent-soft: #ccfbf1;
+
+  /* Type */
+  --font-display: "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --text-display: clamp(2.5rem, 4.8vw, 4rem);
+  --text-h2: clamp(1.75rem, 3vw, 2.5rem);
+  --text-body: 1rem;
+  --leading-display: 1.08;
+  --leading-body: 1.55;
+  --tracking-display: -0.03em;
+
+  /* Rhythm & Layout */
+  --container-max: 1240px;
+  --gutter: clamp(1.25rem, 3.5vw, 2.5rem);
+  --section-space: clamp(4rem, 7vw, 6.5rem);
+  --radius-card: 1rem;
+  --radius-pill: 9999px;
+
+  /* Motion */
+  --duration-ui: 180ms;
+  --duration-reveal: 480ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #0b0b0d;
+  --color-surface: #131316;
+  --color-surface-subtle: #1c1c21;
+  --color-text: #f4f4f5;
+  --color-text-muted: #a1a1aa;
+  --color-border: rgba(244, 244, 245, 0.12);
+  --color-primary: #f4f4f5;
+  --color-accent-soft: #134e4a;
+}

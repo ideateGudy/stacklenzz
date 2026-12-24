@@ -33,3 +33,4 @@ Thumbs.db
 
 # Documentation excluded by user request
 DEPLOYMENT_GUIDE.md
+.agent/.skills-source/

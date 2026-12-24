@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "catalogRevision": "f46fecb480118a682fded53053f75ce4600ac16f; local changes: no; update: attempted",
+  "skills": [
+    {
+      "name": "combo-skills",
+      "sha256": "a41adea8bd3ca8436b9c34b8745878fbcf053be06bfa19beb780585160310c2f"
+    },
+    {
+      "name": "shared-dashboard-and-charts",
+      "sha256": "8080424b7c26b442427219dc89f3fa0ecbc7da98a48c031530c0e2b8fa7dc15d"
+    },
+    {
+      "name": "shared-design-tokens",
+      "sha256": "af6a05aee2d8ae378f52155aef7a0b8bb600e16c56e1793b2aa55e371867dae9"
+    },
+    {
+      "name": "shared-project-audit",
+      "sha256": "fd136900c94b028e47981cb70ddecad6ffa983497a98eaa00c523f8046be9c08"
+    },
+    {
+      "name": "shared-security-review",
+      "sha256": "68a3b55c42029794efe5be62749dce46a5b62279d8bc1e1314f9d946a206c57c"
+    },
+    {
+      "name": "shared-superpowers-brainstorming",
+      "sha256": "37a03339e839400a3be23287539363391df39a93d096cc3d57676b7f21c2cb16"
+    },
+    {
+      "name": "shared-superpowers-writing-plans",
+      "sha256": "5c15674541615b094457601b6e82f430efc9d48590ee5c63b53679dc6905418c"
+    },
+    {
+      "name": "web-motion-ui-craft",
+      "sha256": "f8024986b0dd31fd214fdd3776392760dd1d2e9e3e53ce8e989b7d802020026a"
+    },
+    {
+      "name": "web-ui-library-research",
+      "sha256": "3404f7af54d68359c08efb699f884a8e7ea343c21c0bd2d759419571b7990be1"
+    },
+    {
+      "name": "web-unslop",
+      "sha256": "10ba6d31f99780a2c0ddca6ddc894b40ec9543f683fb89954b3b72fe5ebf17b9"
+    }
+  ]
+}

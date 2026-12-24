@@ -1,0 +1,41 @@
+/* Preset: coastal-clean (crisp airy sky-tinted canvas + vivid single accent) */
+:root {
+  color-scheme: light;
+
+  /* Neutrals */
+  --color-bg: #f4f8fb;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #e7f0f6;
+  --color-surface-contrast: #0f172a;
+  --color-text: #0f172a;
+  --color-text-muted: #475569;
+  --color-text-on-contrast: #f8fafc;
+  --color-border: rgba(15, 23, 42, 0.1);
+
+  /* Brand */
+  --color-primary: #0f172a;
+  --color-accent: #1d4ed8;
+  --color-accent-soft: #dbeafe;
+
+  /* Type */
+  --font-display: "Instrument Serif", "Georgia", serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --text-display: clamp(2.75rem, 5.8vw, 5rem);
+  --text-h2: clamp(2rem, 3.6vw, 3rem);
+  --text-body: 1rem;
+  --leading-display: 1.05;
+  --leading-body: 1.58;
+  --tracking-display: -0.025em;
+
+  /* Rhythm & Layout */
+  --container-max: 1320px;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --section-space: clamp(5rem, 9vw, 8.5rem);
+  --radius-card: 1.375rem;
+  --radius-pill: 9999px;
+
+  /* Motion */
+  --duration-ui: 200ms;
+  --duration-reveal: 560ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "releaseTarget": "",
+  "checks": [
+    { "id": "build", "kind": "command", "environment": "local", "required": true, "command": [] },
+    { "id": "typecheck", "kind": "command", "environment": "local", "required": true, "command": [] },
+    { "id": "lint", "kind": "command", "environment": "local", "required": true, "command": [] },
+    { "id": "tests", "kind": "command", "environment": "local", "required": true, "command": [] },
+    { "id": "security", "kind": "command", "environment": "local", "required": true, "command": [] },
+    { "id": "deployment-smoke", "kind": "deployment", "environment": "staging", "required": false, "command": [] },
+    { "id": "rollback", "kind": "rollback", "environment": "staging", "required": false, "command": [] },
+    { "id": "release-approval", "kind": "manual", "environment": "production", "required": false, "command": [] }
+  ]
+}

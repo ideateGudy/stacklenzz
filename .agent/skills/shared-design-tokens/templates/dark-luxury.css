@@ -1,0 +1,41 @@
+/* Preset: dark-luxury (deep obsidian ground + restrained warm accent) */
+:root {
+  color-scheme: dark;
+
+  /* Neutrals */
+  --color-bg: #0c0c0b;
+  --color-surface: #151412;
+  --color-surface-subtle: #1f1d1a;
+  --color-surface-contrast: #f4efe6;
+  --color-text: #f4efe6;
+  --color-text-muted: #a8a298;
+  --color-text-on-contrast: #141210;
+  --color-border: rgba(244, 239, 230, 0.12);
+
+  /* Brand */
+  --color-primary: #f4efe6;
+  --color-accent: #c8a97e;
+  --color-accent-soft: rgba(200, 169, 126, 0.16);
+
+  /* Type */
+  --font-display: "Cormorant Garamond", "Georgia", serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --text-display: clamp(3rem, 6vw, 5.25rem);
+  --text-h2: clamp(2.1rem, 3.8vw, 3.25rem);
+  --text-body: 1rem;
+  --leading-display: 1.04;
+  --leading-body: 1.62;
+  --tracking-display: -0.025em;
+
+  /* Rhythm & Layout */
+  --container-max: 1320px;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --section-space: clamp(5.5rem, 10vw, 9rem);
+  --radius-card: 1.25rem;
+  --radius-pill: 9999px;
+
+  /* Motion */
+  --duration-ui: 240ms;
+  --duration-reveal: 650ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}

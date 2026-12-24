@@ -1,0 +1,41 @@
+/* Preset: editorial-airy (warm cream/stone canvas + 1 dark contrast band) */
+:root {
+  color-scheme: light;
+
+  /* Neutrals */
+  --color-bg: #f6f3ee;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #ede8df;
+  --color-surface-contrast: #1e1915;
+  --color-text: #1c1917;
+  --color-text-muted: #5c554e;
+  --color-text-on-contrast: #faf7f2;
+  --color-border: rgba(28, 25, 23, 0.1);
+
+  /* Brand */
+  --color-primary: #1c1917;
+  --color-accent: #7a5c3e;
+  --color-accent-soft: #e6dccf;
+
+  /* Type */
+  --font-display: "Fraunces", "Georgia", serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --text-display: clamp(2.75rem, 5.5vw, 4.75rem);
+  --text-h2: clamp(2rem, 3.5vw, 3rem);
+  --text-body: 1rem;
+  --leading-display: 1.06;
+  --leading-body: 1.6;
+  --tracking-display: -0.03em;
+
+  /* Rhythm & Layout */
+  --container-max: 1320px;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --section-space: clamp(5rem, 9vw, 8.5rem);
+  --radius-card: 1.5rem;
+  --radius-pill: 9999px;
+
+  /* Motion */
+  --duration-ui: 220ms;
+  --duration-reveal: 600ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
