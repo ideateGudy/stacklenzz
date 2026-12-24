@@ -246,13 +246,14 @@ export function CrashLogsList({ logs, onDelete, onClearAll }: CrashLogsListProps
             <Search size={14} color={themeColors.textMuted} />
             <input
               type="text"
+              className="slz-input"
+              aria-label="Search crash logs"
               placeholder="Search crash logs..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               style={{
                 background: "transparent",
                 border: "none",
-                outline: "none",
                 color: themeColors.text,
                 fontSize: "0.8125rem",
                 width: "160px",
@@ -944,19 +945,20 @@ export function CrashLogsList({ logs, onDelete, onClearAll }: CrashLogsListProps
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            background: "rgba(0, 0, 0, 0.75)",
-            backdropFilter: "blur(6px)",
+            background: "rgba(0, 0, 0, 0.72)",
             padding: "1rem",
           }}
         >
           <div
+            role="dialog"
+            aria-modal="true"
             style={{
               width: "100%",
               maxWidth: "460px",
-              borderRadius: "1.25rem",
-              background: themeColors.card || "#0f172a",
-              border: `1px solid ${themeColors.cardBorder || "rgba(255,255,255,0.1)"}`,
-              boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.7)",
+              borderRadius: "var(--slz-radius-lg, 0.75rem)",
+              background: themeColors.cardBg || "#11141e",
+              border: `1px solid ${themeColors.cardBorder || "#1f2536"}`,
+              boxShadow: "0 16px 32px -12px rgba(0, 0, 0, 0.6)",
               padding: "1.5rem",
               position: "relative",
               display: "flex",
@@ -1070,7 +1072,6 @@ export function CrashLogsList({ logs, onDelete, onClearAll }: CrashLogsListProps
                   fontWeight: 600,
                   cursor: isClearing ? "not-allowed" : "pointer",
                   opacity: isClearing ? 0.7 : 1,
-                  boxShadow: "0 4px 12px rgba(239, 68, 68, 0.3)",
                 }}
               >
                 <Trash2 size={15} />

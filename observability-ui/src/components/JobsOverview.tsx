@@ -1,5 +1,5 @@
 import React from "react";
-import { Cpu, CheckCircle, XCircle, Play, Layers, Clock } from "lucide-react";
+import { Cpu, CheckCircle, XCircle, Play } from "lucide-react";
 import { useObservability } from "../context.js";
 import { JobMetricsSummary } from "../types.js";
 
@@ -16,18 +16,17 @@ export function JobsOverview({ jobs }: JobsOverviewProps) {
 
   return (
     <div
+      className="slz-card"
       style={{
-        background: themeColors?.cardBg || "rgba(30, 41, 59, 0.5)",
-        border: `1px solid ${themeColors?.cardBorder || "rgba(255, 255, 255, 0.08)"}`,
-        borderRadius: "0.875rem",
+        background: themeColors?.cardBg || "#11141e",
+        border: `1px solid ${themeColors?.cardBorder || "#1f2536"}`,
+        borderRadius: "var(--slz-radius-lg, 0.75rem)",
         padding: "1.25rem",
-        marginTop: "1.75rem",
-        marginBottom: "1.5rem",
-        boxSizing: "border-box",
+        marginTop: "1.25rem",
+        marginBottom: "1.25rem",
         width: "100%",
       }}
     >
-      {/* Header */}
       <div
         style={{
           display: "flex",
@@ -37,159 +36,160 @@ export function JobsOverview({ jobs }: JobsOverviewProps) {
           gap: "0.75rem",
           marginBottom: "1rem",
           paddingBottom: "0.75rem",
-          borderBottom: `1px solid ${themeColors?.borderSubtle || "rgba(255, 255, 255, 0.08)"}`,
+          borderBottom: `1px solid ${themeColors?.borderSubtle || "#1f2536"}`,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.625rem" }}>
           <div
             style={{
               width: "2rem",
               height: "2rem",
-              borderRadius: "0.5rem",
-              background: "rgba(168, 85, 247, 0.15)",
-              color: "#a855f7",
+              borderRadius: "var(--slz-radius-md, 0.5rem)",
+              background: themeColors?.surfaceSubtle || "#161b28",
+              border: `1px solid ${themeColors?.borderSubtle || "#1f2536"}`,
+              color: themeColors?.accent || "#38bdf8",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <Cpu size={18} />
+            <Cpu size={16} aria-hidden="true" />
           </div>
           <div>
-            <h3
-              style={{
-                margin: 0,
-                fontSize: "1rem",
-                fontWeight: 700,
-                color: themeColors?.text || "#f8fafc",
-              }}
-            >
-              Background Jobs & Queue Workers
+            <h3 style={{ margin: 0, fontSize: "0.9375rem", fontWeight: 600, color: themeColors?.text || "#f1f5f9" }}>
+              Background jobs
             </h3>
             <p style={{ margin: 0, fontSize: "0.75rem", color: themeColors?.textMuted || "#94a3b8" }}>
-              Execution health for BullMQ, Agenda, Cron, and async tasks.
+              BullMQ, Agenda, cron, and async queue workers
             </p>
           </div>
         </div>
 
-        <div style={{ display: "flex", gap: "0.5rem" }}>
+        <div className="slz-tabular" style={{ display: "flex", gap: "0.5rem" }}>
           <span
             style={{
               padding: "0.2rem 0.55rem",
-              borderRadius: "0.35rem",
-              background: "rgba(16, 185, 129, 0.15)",
+              borderRadius: "var(--slz-radius-sm, 0.375rem)",
+              background: "rgba(16, 185, 129, 0.1)",
+              border: "1px solid rgba(16, 185, 129, 0.25)",
               color: "#34d399",
-              fontSize: "0.72rem",
-              fontWeight: 700,
+              fontSize: "0.75rem",
+              fontWeight: 600,
             }}
           >
-            {jobs.completedJobs} Completed
+            {jobs.completedJobs} completed
           </span>
           {jobs.failedJobs > 0 && (
             <span
               style={{
                 padding: "0.2rem 0.55rem",
-                borderRadius: "0.35rem",
-                background: "rgba(239, 68, 68, 0.15)",
+                borderRadius: "var(--slz-radius-sm, 0.375rem)",
+                background: "rgba(239, 68, 68, 0.1)",
+                border: "1px solid rgba(239, 68, 68, 0.25)",
                 color: "#f87171",
-                fontSize: "0.72rem",
-                fontWeight: 700,
+                fontSize: "0.75rem",
+                fontWeight: 600,
               }}
             >
-              {jobs.failedJobs} Failed
+              {jobs.failedJobs} failed
             </span>
           )}
         </div>
       </div>
 
-      {/* Jobs Summary Grid */}
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
           gap: "0.75rem",
           marginBottom: "1rem",
         }}
       >
         <div
           style={{
-            padding: "0.6rem 0.85rem",
-            borderRadius: "0.5rem",
-            background: themeColors?.surfaceSubtle || "rgba(255, 255, 255, 0.04)",
-            border: `1px solid ${themeColors?.borderSubtle || "rgba(255, 255, 255, 0.06)"}`,
+            padding: "0.65rem 0.875rem",
+            borderRadius: "var(--slz-radius-md, 0.5rem)",
+            background: themeColors?.surfaceSubtle || "#161b28",
+            border: `1px solid ${themeColors?.borderSubtle || "#1f2536"}`,
           }}
         >
-          <div style={{ fontSize: "0.75rem", color: themeColors?.textMuted || "#94a3b8" }}>Active Running</div>
-          <div style={{ fontSize: "1.1rem", fontWeight: 700, color: "#38bdf8", marginTop: "0.2rem" }}>
+          <div style={{ fontSize: "0.75rem", color: themeColors?.textMuted || "#94a3b8" }}>Active</div>
+          <div className="slz-tabular" style={{ fontSize: "1.125rem", fontWeight: 600, color: themeColors?.text || "#f1f5f9", marginTop: "0.2rem" }}>
             {jobs.activeJobs}
           </div>
         </div>
 
         <div
           style={{
-            padding: "0.6rem 0.85rem",
-            borderRadius: "0.5rem",
-            background: themeColors?.surfaceSubtle || "rgba(255, 255, 255, 0.04)",
-            border: `1px solid ${themeColors?.borderSubtle || "rgba(255, 255, 255, 0.06)"}`,
+            padding: "0.65rem 0.875rem",
+            borderRadius: "var(--slz-radius-md, 0.5rem)",
+            background: themeColors?.surfaceSubtle || "#161b28",
+            border: `1px solid ${themeColors?.borderSubtle || "#1f2536"}`,
           }}
         >
-          <div style={{ fontSize: "0.75rem", color: themeColors?.textMuted || "#94a3b8" }}>Failure Rate</div>
-          <div style={{ fontSize: "1.1rem", fontWeight: 700, color: jobs.failureRate > 0 ? "#f87171" : "#34d399", marginTop: "0.2rem" }}>
+          <div style={{ fontSize: "0.75rem", color: themeColors?.textMuted || "#94a3b8" }}>Failure rate</div>
+          <div
+            className="slz-tabular"
+            style={{ fontSize: "1.125rem", fontWeight: 600, color: jobs.failureRate > 0 ? "#f87171" : "#34d399", marginTop: "0.2rem" }}
+          >
             {jobs.failureRate}%
           </div>
         </div>
 
         <div
           style={{
-            padding: "0.6rem 0.85rem",
-            borderRadius: "0.5rem",
-            background: themeColors?.surfaceSubtle || "rgba(255, 255, 255, 0.04)",
-            border: `1px solid ${themeColors?.borderSubtle || "rgba(255, 255, 255, 0.06)"}`,
+            padding: "0.65rem 0.875rem",
+            borderRadius: "var(--slz-radius-md, 0.5rem)",
+            background: themeColors?.surfaceSubtle || "#161b28",
+            border: `1px solid ${themeColors?.borderSubtle || "#1f2536"}`,
           }}
         >
-          <div style={{ fontSize: "0.75rem", color: themeColors?.textMuted || "#94a3b8" }}>Avg Duration</div>
-          <div style={{ fontSize: "1.1rem", fontWeight: 700, color: "#cbd5e1", marginTop: "0.2rem" }}>
-            {jobs.avgDurationMs}ms
+          <div style={{ fontSize: "0.75rem", color: themeColors?.textMuted || "#94a3b8" }}>Avg duration</div>
+          <div className="slz-tabular" style={{ fontSize: "1.125rem", fontWeight: 600, color: themeColors?.text || "#f1f5f9", marginTop: "0.2rem" }}>
+            {jobs.avgDurationMs} ms
           </div>
         </div>
       </div>
 
-      {/* Recent Jobs List */}
-      <div style={{ display: "flex", flexDirection: "column", gap: "0.45rem" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: "0.375rem" }}>
         {jobs.recentJobs.slice(0, 5).map((job) => (
           <div
             key={job.id}
+            className="slz-row"
             style={{
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
-              padding: "0.45rem 0.75rem",
-              borderRadius: "0.4rem",
-              background: "rgba(255, 255, 255, 0.02)",
-              fontSize: "0.75rem",
+              padding: "0.5rem 0.75rem",
+              borderRadius: "var(--slz-radius-sm, 0.375rem)",
+              background: themeColors?.surfaceSubtle || "#161b28",
+              border: `1px solid ${themeColors?.borderSubtle || "#1f2536"}`,
+              fontSize: "0.8125rem",
               gap: "0.5rem",
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", minWidth: 0 }}>
               {job.status === "completed" ? (
-                <CheckCircle size={14} color="#10b981" />
+                <CheckCircle size={14} color="#10b981" aria-hidden="true" />
               ) : job.status === "failed" ? (
-                <XCircle size={14} color="#ef4444" />
+                <XCircle size={14} color="#ef4444" aria-hidden="true" />
               ) : (
-                <Play size={14} color="#38bdf8" />
+                <Play size={14} color={themeColors?.accent || "#38bdf8"} aria-hidden="true" />
               )}
-              <span style={{ fontWeight: 600, color: themeColors?.text || "#f8fafc" }}>{job.name}</span>
-              <span style={{ color: themeColors?.textMuted || "#94a3b8", fontSize: "0.7rem" }}>({job.queue || "default"})</span>
+              <span style={{ fontWeight: 500, color: themeColors?.text || "#f1f5f9" }}>{job.name}</span>
+              <span style={{ color: themeColors?.textMuted || "#94a3b8", fontSize: "0.75rem" }}>
+                {job.queue || "default"}
+              </span>
             </div>
 
-            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", fontFamily: "monospace" }}>
+            <div className="slz-tabular" style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexShrink: 0 }}>
               {job.durationMs !== undefined && (
-                <span style={{ color: "#38bdf8" }}>{job.durationMs}ms</span>
+                <span style={{ color: themeColors?.textMuted || "#94a3b8" }}>{job.durationMs} ms</span>
               )}
               <span
                 style={{
                   color:
-                    job.status === "completed" ? "#34d399" : job.status === "failed" ? "#f87171" : "#38bdf8",
+                    job.status === "completed" ? "#34d399" : job.status === "failed" ? "#f87171" : themeColors?.accent || "#38bdf8",
                   fontWeight: 600,
                   textTransform: "capitalize",
                 }}

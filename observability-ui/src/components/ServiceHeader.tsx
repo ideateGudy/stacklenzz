@@ -1,5 +1,5 @@
 import React from "react";
-import { RefreshCw, Server, ShieldCheck, Clock, Tag, Target } from "lucide-react";
+import { RefreshCw, Server, Clock, Tag, Target } from "lucide-react";
 import { ObservabilitySnapshot } from "../types.js";
 import { useObservability } from "../context.js";
 
@@ -28,205 +28,224 @@ export function ServiceHeader({
     ? new Date(snapshot.service.timestamp).toLocaleTimeString()
     : "--:--:--";
 
-  // Compute realistic production dynamic health status using a composite multi-signal health score algorithm
   const healthStatus = React.useMemo(() => {
-    if (!snapshot) return { label: "HEALTHY", color: "#34d399", bg: "rgba(16, 185, 129, 0.15)", border: "rgba(16, 185, 129, 0.3)" };
-    
-    const errorRate = activeErrorRate !== undefined ? activeErrorRate : (snapshot.summary?.errorRate || 0);
+    if (!snapshot) {
+      return {
+        label: "Healthy",
+        color: "#34d399",
+        bg: "rgba(16, 185, 129, 0.1)",
+        border: "rgba(16, 185, 129, 0.25)",
+      };
+    }
+
+    const errorRate = activeErrorRate !== undefined ? activeErrorRate : snapshot.summary?.errorRate || 0;
     const p95Latency = snapshot.summary?.p95LatencyMs || 0;
     const cpu = snapshot.runtime?.cpuPercent || 0;
     const lag = snapshot.runtime?.eventLoopLagMs || 0;
     const heapUsed = snapshot.runtime?.heapUsedMb || 0;
     const heapTotal = snapshot.runtime?.heapTotalMb || 1;
-    // Node.js V8 initial heap allocation is small (~30MB) and its heapUsed/heapTotal ratio is naturally 80-90% at startup.
-    // Only evaluate heap percentage alerts if heapUsed is > 128MB.
     const heapUsagePct = heapUsed > 128 ? (heapUsed / heapTotal) * 100 : 0;
 
-    // Critical conditions: Severe service degradation / outage potential
-    // Error rate >= 5% OR P95 Latency >= 2000ms OR CPU >= 90% OR Event Loop Lag >= 100ms OR Heap >= 95%
     if (errorRate >= 5.0 || p95Latency >= 2000 || cpu >= 90 || lag >= 100 || heapUsagePct >= 95) {
-      return { label: "CRITICAL", color: "#f87171", bg: "rgba(239, 68, 68, 0.15)", border: "rgba(239, 68, 68, 0.35)" };
+      return {
+        label: "Critical",
+        color: "#f87171",
+        bg: "rgba(239, 68, 68, 0.1)",
+        border: "rgba(239, 68, 68, 0.28)",
+      };
     }
 
-    // Degraded conditions: Warning thresholds where performance is sub-optimal
-    // Error rate >= 1% OR P95 Latency >= 800ms OR CPU >= 75% OR Event Loop Lag >= 30ms OR Heap >= 85%
     if (errorRate >= 1.0 || p95Latency >= 800 || cpu >= 75 || lag >= 30 || heapUsagePct >= 85) {
-      return { label: "DEGRADED", color: "#fbbf24", bg: "rgba(245, 158, 11, 0.15)", border: "rgba(245, 158, 11, 0.35)" };
+      return {
+        label: "Degraded",
+        color: "#fbbf24",
+        bg: "rgba(245, 158, 11, 0.1)",
+        border: "rgba(245, 158, 11, 0.28)",
+      };
     }
 
-    return { label: "HEALTHY", color: "#34d399", bg: "rgba(16, 185, 129, 0.15)", border: "rgba(16, 185, 129, 0.3)" };
+    return {
+      label: "Healthy",
+      color: "#34d399",
+      bg: "rgba(16, 185, 129, 0.1)",
+      border: "rgba(16, 185, 129, 0.25)",
+    };
   }, [snapshot, activeErrorRate]);
 
+  const sloStatusColor =
+    snapshot?.slo?.status === "healthy"
+      ? { color: "#34d399", bg: "rgba(16, 185, 129, 0.1)", border: "rgba(16, 185, 129, 0.25)" }
+      : snapshot?.slo?.status === "at_risk"
+      ? { color: "#fbbf24", bg: "rgba(245, 158, 11, 0.1)", border: "rgba(245, 158, 11, 0.28)" }
+      : { color: "#f87171", bg: "rgba(239, 68, 68, 0.1)", border: "rgba(239, 68, 68, 0.28)" };
+
   return (
-    <div
+    <header
+      className="slz-card"
       style={{
-        background: themeColors?.headerBg || "linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 41, 59, 0.85) 100%)",
-        border: `1px solid ${themeColors?.cardBorder || "rgba(255, 255, 255, 0.1)"}`,
-        borderRadius: "1.25rem",
-        padding: "1.25rem 1.5rem",
-        marginBottom: "1.5rem",
-        boxShadow: "0 20px 40px -15px rgba(0, 0, 0, 0.5)",
-        backdropFilter: "blur(16px)",
-        WebkitBackdropFilter: "blur(16px)",
+        background: themeColors?.headerBg || "#11141e",
+        border: `1px solid ${themeColors?.cardBorder || "#1f2536"}`,
+        borderRadius: "var(--slz-radius-lg, 0.75rem)",
+        padding: "1rem 1.25rem",
+        marginBottom: "1.25rem",
         display: "flex",
         flexDirection: "column",
-        gap: "1rem",
+        gap: "0.875rem",
         width: "100%",
-        boxSizing: "border-box",
       }}
     >
-      {/* Top Hero Section: Server Icon, Title, Env & Refresh Action */}
       <div
         style={{
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
           flexWrap: "wrap",
-          gap: "0.85rem",
-          paddingBottom: "0.85rem",
-          borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
+          gap: "0.75rem",
+          paddingBottom: "0.875rem",
+          borderBottom: `1px solid ${themeColors?.borderSubtle || "#1f2536"}`,
           width: "100%",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "0.85rem", minWidth: 0, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", minWidth: 0, flexWrap: "wrap" }}>
           <div
             style={{
-              background: `linear-gradient(135deg, ${themeColors?.accent || "#3b82f6"} 0%, ${themeColors?.accentSecondary || "#06b6d4"} 100%)`,
-              boxShadow: `0 0 20px -2px ${themeColors?.glow || "rgba(59, 130, 246, 0.5)"}`,
-              width: "2.75rem",
-              height: "2.75rem",
-              borderRadius: "0.875rem",
+              background: themeColors?.surfaceSubtle || "#161b28",
+              border: `1px solid ${themeColors?.borderSubtle || "#1f2536"}`,
+              width: "2.25rem",
+              height: "2.25rem",
+              borderRadius: "var(--slz-radius-md, 0.5rem)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              color: "#ffffff",
+              color: themeColors?.accent || "#38bdf8",
               flexShrink: 0,
             }}
           >
-            <Server size={22} />
+            <Server size={18} aria-hidden="true" />
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
             <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
               <h1
                 style={{
-                  color: themeColors?.text || "#f8fafc",
-                  fontSize: "1.35rem",
-                  fontWeight: 800,
-                  letterSpacing: "-0.025em",
+                  color: themeColors?.text || "#f1f5f9",
+                  fontSize: "1.125rem",
+                  fontWeight: 600,
+                  letterSpacing: "-0.02em",
                   margin: 0,
+                  lineHeight: 1.25,
                 }}
               >
                 {serviceName}
               </h1>
               <span
                 style={{
-                  padding: "0.2rem 0.6rem",
-                  borderRadius: "0.375rem",
-                  background: "rgba(255, 255, 255, 0.06)",
-                  border: "1px solid rgba(255, 255, 255, 0.1)",
+                  padding: "0.15rem 0.5rem",
+                  borderRadius: "var(--slz-radius-sm, 0.375rem)",
+                  background: themeColors?.surfaceSubtle || "#161b28",
+                  border: `1px solid ${themeColors?.borderSubtle || "#1f2536"}`,
                   fontSize: "0.75rem",
-                  fontWeight: 600,
-                  color: "#cbd5e1",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "0.3rem",
+                  fontWeight: 500,
+                  color: themeColors?.textMuted || "#94a3b8",
+                  textTransform: "capitalize",
                 }}
               >
-                Env: <strong style={{ color: "#ffffff", textTransform: "capitalize" }}>{env}</strong>
+                {env}
               </span>
 
               {snapshot?.service.release && (
                 <span
                   style={{
-                    padding: "0.2rem 0.6rem",
-                    borderRadius: "0.375rem",
-                    background: "rgba(99, 102, 241, 0.15)",
-                    border: "1px solid rgba(99, 102, 241, 0.3)",
+                    padding: "0.15rem 0.5rem",
+                    borderRadius: "var(--slz-radius-sm, 0.375rem)",
+                    background: themeColors?.surfaceSubtle || "#161b28",
+                    border: `1px solid ${themeColors?.borderSubtle || "#1f2536"}`,
                     fontSize: "0.75rem",
-                    fontWeight: 600,
-                    color: "#a5b4fc",
+                    fontWeight: 500,
+                    color: themeColors?.textMuted || "#94a3b8",
                     display: "inline-flex",
                     alignItems: "center",
                     gap: "0.3rem",
                   }}
                 >
-                  <Tag size={12} color="#a5b4fc" />
-                  Release: <strong style={{ color: "#e0e7ff" }}>{snapshot.service.release}</strong>
+                  <Tag size={12} aria-hidden="true" />
+                  <span className="slz-tabular">{snapshot.service.release}</span>
                 </span>
               )}
             </div>
-            <span style={{ fontSize: "0.75rem", color: themeColors?.textMuted || "#94a3b8", fontFamily: "monospace", marginTop: "0.25rem" }}>
-              Synced at <strong style={{ color: "#e2e8f0" }}>{timestamp}</strong>
+            <span
+              className="slz-tabular"
+              style={{
+                fontSize: "0.75rem",
+                color: themeColors?.textMuted || "#94a3b8",
+                marginTop: "0.15rem",
+              }}
+            >
+              Synced at {timestamp}
             </span>
           </div>
         </div>
 
-        {/* Refresh Action */}
         <button
+          type="button"
           onClick={onRefresh}
           disabled={isRefreshing}
+          className="slz-interactive slz-btn-ghost"
           style={{
             display: "inline-flex",
             alignItems: "center",
             justifyContent: "center",
-            gap: "0.45rem",
-            padding: "0.45rem 0.95rem",
-            borderRadius: "0.65rem",
-            background: themeColors?.badgeBg || "rgba(99, 102, 241, 0.18)",
-            border: `1px solid ${themeColors?.badgeBorder || "rgba(99, 102, 241, 0.35)"}`,
-            color: themeColors?.accent || "#c7d2fe",
-            fontSize: "0.78rem",
-            fontWeight: 700,
+            gap: "0.4rem",
+            padding: "0.4rem 0.8rem",
+            borderRadius: "var(--slz-radius-md, 0.5rem)",
+            background: themeColors?.surfaceSubtle || "#161b28",
+            border: `1px solid ${themeColors?.cardBorder || "#1f2536"}`,
+            color: themeColors?.text || "#f1f5f9",
+            fontSize: "0.8125rem",
+            fontWeight: 500,
             cursor: isRefreshing ? "not-allowed" : "pointer",
-            transition: "all 0.2s ease",
             opacity: isRefreshing ? 0.6 : 1,
-            outline: "none",
           }}
         >
-          <RefreshCw size={13} style={{ animation: isRefreshing ? "spin 1s linear infinite" : "none" }} />
-          <span>{isRefreshing ? "Refreshing..." : "Refresh"}</span>
+          <RefreshCw size={14} className={isRefreshing ? "slz-spin" : undefined} aria-hidden="true" />
+          <span>{isRefreshing ? "Refreshing" : "Refresh"}</span>
         </button>
       </div>
 
-      {/* Bottom Service Status Bar */}
       <div
         style={{
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
           flexWrap: "wrap",
-          gap: "0.85rem",
-          fontSize: "0.78rem",
+          gap: "0.625rem",
+          fontSize: "0.8125rem",
           color: themeColors?.textMuted || "#94a3b8",
-          fontWeight: 500,
           width: "100%",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
           <span
             style={{
               display: "inline-flex",
               alignItems: "center",
-              gap: "0.4rem",
-              padding: "0.25rem 0.75rem",
-              borderRadius: "9999px",
+              gap: "0.375rem",
+              padding: "0.2rem 0.6rem",
+              borderRadius: "var(--slz-radius-sm, 0.375rem)",
               background: healthStatus.bg,
               color: healthStatus.color,
               border: `1px solid ${healthStatus.border}`,
-              fontSize: "0.72rem",
-              fontWeight: 800,
-              letterSpacing: "0.05em",
-              textTransform: "uppercase",
+              fontSize: "0.75rem",
+              fontWeight: 600,
             }}
           >
             <span
+              aria-hidden="true"
               style={{
-                width: "0.45rem",
-                height: "0.45rem",
+                width: "0.4rem",
+                height: "0.4rem",
                 borderRadius: "50%",
                 backgroundColor: healthStatus.color,
-                boxShadow: `0 0 8px ${healthStatus.color}`,
               }}
             />
             {healthStatus.label}
@@ -234,39 +253,22 @@ export function ServiceHeader({
 
           {snapshot?.slo && (
             <span
+              className="slz-tabular"
               style={{
                 display: "inline-flex",
                 alignItems: "center",
-                gap: "0.4rem",
-                padding: "0.25rem 0.75rem",
-                borderRadius: "9999px",
-                background:
-                  snapshot.slo.status === "healthy"
-                    ? "rgba(16, 185, 129, 0.15)"
-                    : snapshot.slo.status === "at_risk"
-                    ? "rgba(245, 158, 11, 0.15)"
-                    : "rgba(239, 68, 68, 0.15)",
-                color:
-                  snapshot.slo.status === "healthy"
-                    ? "#34d399"
-                    : snapshot.slo.status === "at_risk"
-                    ? "#fbbf24"
-                    : "#f87171",
-                border: `1px solid ${
-                  snapshot.slo.status === "healthy"
-                    ? "rgba(16, 185, 129, 0.3)"
-                    : snapshot.slo.status === "at_risk"
-                    ? "rgba(245, 158, 11, 0.3)"
-                    : "rgba(239, 68, 68, 0.3)"
-                }`,
-                fontSize: "0.72rem",
-                fontWeight: 800,
-                letterSpacing: "0.05em",
-                textTransform: "uppercase",
+                gap: "0.35rem",
+                padding: "0.2rem 0.6rem",
+                borderRadius: "var(--slz-radius-sm, 0.375rem)",
+                background: sloStatusColor.bg,
+                color: sloStatusColor.color,
+                border: `1px solid ${sloStatusColor.border}`,
+                fontSize: "0.75rem",
+                fontWeight: 600,
               }}
             >
-              <Target size={12} />
-              SLO: {snapshot.slo.status.replace("_", " ")} ({snapshot.slo.currentAvailability}%)
+              <Target size={12} aria-hidden="true" />
+              SLO {snapshot.slo.status.replace("_", " ")} ({snapshot.slo.currentAvailability}%)
             </span>
           )}
 
@@ -275,50 +277,56 @@ export function ServiceHeader({
               style={{
                 display: "inline-flex",
                 alignItems: "center",
-                padding: "0.25rem 0.75rem",
-                borderRadius: "9999px",
-                background: "rgba(245, 158, 11, 0.15)",
+                padding: "0.2rem 0.6rem",
+                borderRadius: "var(--slz-radius-sm, 0.375rem)",
+                background: "rgba(245, 158, 11, 0.1)",
                 color: "#fbbf24",
-                border: "1px solid rgba(245, 158, 11, 0.3)",
-                fontSize: "0.72rem",
-                fontWeight: 800,
-                letterSpacing: "0.05em",
-                textTransform: "uppercase",
+                border: "1px solid rgba(245, 158, 11, 0.25)",
+                fontSize: "0.75rem",
+                fontWeight: 600,
               }}
             >
-              DEMO / MOCK MODE
+              Mock data
             </span>
           )}
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "0.65rem", color: themeColors?.text || "#cbd5e1", flexWrap: "wrap" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
           <span
+            className="slz-tabular"
             style={{
               display: "inline-flex",
               alignItems: "center",
-              gap: "0.4rem",
-              background: themeColors?.surfaceSubtle || "rgba(255, 255, 255, 0.05)",
-              padding: "0.3rem 0.65rem",
-              borderRadius: "0.5rem",
-              border: `1px solid ${themeColors?.borderSubtle || "rgba(255, 255, 255, 0.06)"}`,
+              gap: "0.35rem",
+              background: themeColors?.surfaceSubtle || "#161b28",
+              padding: "0.2rem 0.6rem",
+              borderRadius: "var(--slz-radius-sm, 0.375rem)",
+              border: `1px solid ${themeColors?.borderSubtle || "#1f2536"}`,
+              fontSize: "0.75rem",
+              color: themeColors?.textMuted || "#94a3b8",
             }}
           >
-            <Clock size={13} color="#34d399" />
-            <span>Uptime: <strong style={{ color: "#34d399", fontFamily: "monospace" }}>{uptime}</strong></span>
+            <Clock size={12} aria-hidden="true" />
+            <span>
+              Uptime <strong style={{ color: themeColors?.text || "#f1f5f9", fontWeight: 600 }}>{uptime}</strong>
+            </span>
           </span>
           <span
+            className="slz-tabular"
             style={{
-              background: themeColors?.surfaceSubtle || "rgba(255, 255, 255, 0.05)",
-              padding: "0.3rem 0.65rem",
-              borderRadius: "0.5rem",
-              border: `1px solid ${themeColors?.borderSubtle || "rgba(255, 255, 255, 0.06)"}`,
+              background: themeColors?.surfaceSubtle || "#161b28",
+              padding: "0.2rem 0.6rem",
+              borderRadius: "var(--slz-radius-sm, 0.375rem)",
+              border: `1px solid ${themeColors?.borderSubtle || "#1f2536"}`,
+              fontSize: "0.75rem",
+              color: themeColors?.textMuted || "#94a3b8",
             }}
           >
-            Node <strong style={{ color: themeColors?.accentSecondary || "#a5b4fc", fontFamily: "monospace" }}>{snapshot?.runtime.nodeVersion || "v20"}</strong>
+            Node <strong style={{ color: themeColors?.text || "#f1f5f9", fontWeight: 600 }}>{snapshot?.runtime.nodeVersion || "v20"}</strong>
           </span>
         </div>
       </div>
-    </div>
+    </header>
   );
 }
 

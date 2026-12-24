@@ -1,5 +1,4 @@
 import React from "react";
-import { Gauge, Zap, TrendingUp } from "lucide-react";
 import { useObservability } from "../context.js";
 
 export interface LatencyGaugeProps {
@@ -18,80 +17,61 @@ export function LatencyGauge({ p50, p95, p99, avg }: LatencyGaugeProps) {
     return "#ef4444";
   };
 
+  const percentiles = [
+    { label: "P50 median", value: p50 },
+    { label: "P95 threshold", value: p95 },
+    { label: "P99 tail", value: p99 },
+  ];
+
   return (
     <div
+      className="slz-card"
       style={{
-        background: themeColors?.cardBg || "rgba(15, 23, 42, 0.75)",
-        backdropFilter: "blur(12px)",
-        border: `1px solid ${themeColors?.cardBorder || "rgba(255, 255, 255, 0.08)"}`,
-        borderRadius: "0.875rem",
+        background: themeColors?.cardBg || "#11141e",
+        border: `1px solid ${themeColors?.cardBorder || "#1f2536"}`,
+        borderRadius: "var(--slz-radius-lg, 0.75rem)",
         padding: "1.25rem",
         width: "100%",
         maxWidth: "100%",
-        boxSizing: "border-box",
         minWidth: 0,
       }}
     >
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
-        <h3 style={{ fontSize: "0.9375rem", fontWeight: 600, color: themeColors?.text || "#f8fafc", margin: 0 }}>
-          Response Latency Percentiles
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem", gap: "0.5rem" }}>
+        <h3 style={{ fontSize: "0.9375rem", fontWeight: 600, color: themeColors?.text || "#f1f5f9", margin: 0 }}>
+          Response latency percentiles
         </h3>
-        <span style={{ fontSize: "0.8125rem", color: themeColors?.textMuted || "#94a3b8" }}>
-          Avg: <strong style={{ color: getLatencyColor(avg) }}>{avg} ms</strong>
+        <span className="slz-tabular" style={{ fontSize: "0.8125rem", color: themeColors?.textMuted || "#94a3b8" }}>
+          Avg{" "}
+          <strong style={{ color: getLatencyColor(avg), fontWeight: 600 }}>
+            {avg} ms
+          </strong>
         </span>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 80px), 1fr))", gap: "0.75rem", marginTop: "0.5rem" }}>
-        <div
-          style={{
-            padding: "0.875rem",
-            borderRadius: "0.625rem",
-            background: themeColors?.surfaceSubtle || "rgba(255, 255, 255, 0.03)",
-            border: `1px solid ${themeColors?.borderSubtle || "rgba(255, 255, 255, 0.05)"}`,
-            textAlign: "center",
-          }}
-        >
-          <div style={{ fontSize: "0.75rem", color: themeColors?.textMuted || "#94a3b8", fontWeight: 500, marginBottom: "0.25rem" }}>
-            P50 (Median)
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 96px), 1fr))", gap: "0.75rem" }}>
+        {percentiles.map((item) => (
+          <div
+            key={item.label}
+            style={{
+              padding: "0.875rem",
+              borderRadius: "var(--slz-radius-md, 0.5rem)",
+              background: themeColors?.surfaceSubtle || "#161b28",
+              border: `1px solid ${themeColors?.borderSubtle || "#1f2536"}`,
+              textAlign: "center",
+            }}
+          >
+            <div style={{ fontSize: "0.75rem", color: themeColors?.textMuted || "#94a3b8", fontWeight: 500, marginBottom: "0.25rem" }}>
+              {item.label}
+            </div>
+            <div
+              className="slz-tabular"
+              style={{ fontSize: "1.25rem", fontWeight: 600, color: getLatencyColor(item.value) }}
+            >
+              {item.value}{" "}
+              <span style={{ fontSize: "0.8125rem", fontWeight: 500, color: themeColors?.textMuted || "#94a3b8" }}>ms</span>
+            </div>
           </div>
-          <div style={{ fontSize: "1.375rem", fontWeight: 700, color: getLatencyColor(p50) }}>
-            {p50} <span style={{ fontSize: "0.8125rem", fontWeight: 500 }}>ms</span>
-          </div>
-        </div>
-
-        <div
-          style={{
-            padding: "0.875rem",
-            borderRadius: "0.625rem",
-            background: themeColors?.surfaceSubtle || "rgba(255, 255, 255, 0.03)",
-            border: `1px solid ${themeColors?.borderSubtle || "rgba(255, 255, 255, 0.05)"}`,
-            textAlign: "center",
-          }}
-        >
-          <div style={{ fontSize: "0.75rem", color: themeColors?.textMuted || "#94a3b8", fontWeight: 500, marginBottom: "0.25rem" }}>
-            P95 Threshold
-          </div>
-          <div style={{ fontSize: "1.375rem", fontWeight: 700, color: getLatencyColor(p95) }}>
-            {p95} <span style={{ fontSize: "0.8125rem", fontWeight: 500 }}>ms</span>
-          </div>
-        </div>
-
-        <div
-          style={{
-            padding: "0.875rem",
-            borderRadius: "0.625rem",
-            background: themeColors?.surfaceSubtle || "rgba(255, 255, 255, 0.03)",
-            border: `1px solid ${themeColors?.borderSubtle || "rgba(255, 255, 255, 0.05)"}`,
-            textAlign: "center",
-          }}
-        >
-          <div style={{ fontSize: "0.75rem", color: themeColors?.textMuted || "#94a3b8", fontWeight: 500, marginBottom: "0.25rem" }}>
-            P99 Spike Limit
-          </div>
-          <div style={{ fontSize: "1.375rem", fontWeight: 700, color: getLatencyColor(p99) }}>
-            {p99} <span style={{ fontSize: "0.8125rem", fontWeight: 500 }}>ms</span>
-          </div>
-        </div>
+        ))}
       </div>
     </div>
   );

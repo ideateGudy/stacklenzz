@@ -16,23 +16,34 @@ export function SloCard({ slo, summary }: SloCardProps) {
   const { availabilityTarget, currentAvailability, errorBudgetPercent, burnRate, status } = slo;
 
   const statusColor =
+    status === "healthy" ? "#34d399" : status === "at_risk" ? "#fbbf24" : "#f87171";
+  const statusBarColor =
     status === "healthy" ? "#10b981" : status === "at_risk" ? "#f59e0b" : "#ef4444";
   const statusBg =
     status === "healthy"
-      ? "rgba(16, 185, 129, 0.12)"
+      ? "rgba(16, 185, 129, 0.1)"
       : status === "at_risk"
-      ? "rgba(245, 158, 11, 0.12)"
-      : "rgba(239, 68, 68, 0.12)";
+      ? "rgba(245, 158, 11, 0.1)"
+      : "rgba(239, 68, 68, 0.1)";
+  const statusBorder =
+    status === "healthy"
+      ? "rgba(16, 185, 129, 0.25)"
+      : status === "at_risk"
+      ? "rgba(245, 158, 11, 0.28)"
+      : "rgba(239, 68, 68, 0.28)";
+
+  const statusLabel =
+    status === "healthy" ? "Healthy" : status === "at_risk" ? "At risk" : "Breached";
 
   return (
     <div
+      className="slz-card"
       style={{
-        background: themeColors?.cardBg || "rgba(30, 41, 59, 0.5)",
-        border: `1px solid ${themeColors?.cardBorder || "rgba(255, 255, 255, 0.08)"}`,
-        borderRadius: "0.875rem",
+        background: themeColors?.cardBg || "#11141e",
+        border: `1px solid ${themeColors?.cardBorder || "#1f2536"}`,
+        borderRadius: "var(--slz-radius-lg, 0.75rem)",
         padding: "1.25rem",
-        marginBottom: "1.5rem",
-        boxSizing: "border-box",
+        marginBottom: "1.25rem",
         width: "100%",
       }}
     >
@@ -46,40 +57,28 @@ export function SloCard({ slo, summary }: SloCardProps) {
           marginBottom: "1rem",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.625rem" }}>
           <div
             style={{
               width: "2rem",
               height: "2rem",
-              borderRadius: "0.5rem",
+              borderRadius: "var(--slz-radius-md, 0.5rem)",
               background: statusBg,
+              border: `1px solid ${statusBorder}`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               color: statusColor,
             }}
           >
-            <Target size={18} />
+            <Target size={16} aria-hidden="true" />
           </div>
           <div>
-            <h3
-              style={{
-                margin: 0,
-                fontSize: "1rem",
-                fontWeight: 700,
-                color: themeColors?.text || "#f8fafc",
-              }}
-            >
-              Service Level Objective (SLO) & Error Budget
+            <h3 style={{ margin: 0, fontSize: "0.9375rem", fontWeight: 600, color: themeColors?.text || "#f1f5f9" }}>
+              Service level objective
             </h3>
-            <p
-              style={{
-                margin: 0,
-                fontSize: "0.75rem",
-                color: themeColors?.textMuted || "#94a3b8",
-              }}
-            >
-              Target Availability: <strong>{availabilityTarget}%</strong> • Rolling Period
+            <p className="slz-tabular" style={{ margin: 0, fontSize: "0.75rem", color: themeColors?.textMuted || "#94a3b8" }}>
+              Target availability {availabilityTarget}% (rolling period)
             </p>
           </div>
         </div>
@@ -89,137 +88,139 @@ export function SloCard({ slo, summary }: SloCardProps) {
             display: "inline-flex",
             alignItems: "center",
             gap: "0.35rem",
-            padding: "0.25rem 0.75rem",
-            borderRadius: "9999px",
+            padding: "0.2rem 0.6rem",
+            borderRadius: "var(--slz-radius-sm, 0.375rem)",
             background: statusBg,
             color: statusColor,
-            border: `1px solid ${statusColor}40`,
+            border: `1px solid ${statusBorder}`,
             fontSize: "0.75rem",
-            fontWeight: 800,
-            textTransform: "uppercase",
+            fontWeight: 600,
           }}
         >
           {status === "healthy" ? (
-            <ShieldCheck size={14} />
+            <ShieldCheck size={13} aria-hidden="true" />
           ) : (
-            <AlertTriangle size={14} />
+            <AlertTriangle size={13} aria-hidden="true" />
           )}
-          {status.replace("_", " ")}
+          {statusLabel}
         </span>
       </div>
 
-      {/* Progress Bar of Remaining Error Budget */}
       <div style={{ marginBottom: "1rem" }}>
         <div
+          className="slz-tabular"
           style={{
             display: "flex",
             justifyContent: "space-between",
-            fontSize: "0.8rem",
-            marginBottom: "0.35rem",
-            color: themeColors?.text || "#cbd5e1",
+            flexWrap: "wrap",
+            gap: "0.5rem",
+            fontSize: "0.8125rem",
+            marginBottom: "0.4rem",
+            color: themeColors?.textMuted || "#94a3b8",
           }}
         >
           <span>
-            Remaining Error Budget:{" "}
-            <strong style={{ color: statusColor, fontFamily: "monospace" }}>
-              {errorBudgetPercent}%
-            </strong>
+            Remaining error budget{" "}
+            <strong style={{ color: statusColor, fontWeight: 600 }}>{errorBudgetPercent}%</strong>
           </span>
           <span>
-            Current Availability:{" "}
-            <strong style={{ color: "#38bdf8", fontFamily: "monospace" }}>
+            Current availability{" "}
+            <strong style={{ color: themeColors?.text || "#f1f5f9", fontWeight: 600 }}>
               {currentAvailability}%
             </strong>
           </span>
         </div>
         <div
+          role="progressbar"
+          aria-valuenow={Math.max(0, Math.min(100, errorBudgetPercent))}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="Remaining error budget"
           style={{
             width: "100%",
-            height: "10px",
+            height: "6px",
             borderRadius: "9999px",
-            background: "rgba(239, 68, 68, 0.25)",
+            background: themeColors?.surfaceSubtle || "#161b28",
+            border: `1px solid ${themeColors?.borderSubtle || "#1f2536"}`,
             overflow: "hidden",
-            position: "relative",
-            border: "1px solid rgba(255, 255, 255, 0.05)",
           }}
         >
           <div
+            className="slz-bar"
             style={{
               width: `${Math.max(0, Math.min(100, errorBudgetPercent))}%`,
               height: "100%",
-              background: `linear-gradient(90deg, ${statusColor}, ${statusColor}dd)`,
-              transition: "width 0.4s ease",
+              background: statusBarColor,
+              transition: "width 250ms cubic-bezier(0.22, 1, 0.36, 1)",
             }}
           />
         </div>
       </div>
 
-      {/* Metrics Row */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
-          gap: "0.75rem",
-          fontSize: "0.78rem",
-        }}
-      >
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "0.75rem", fontSize: "0.8125rem" }}>
         <div
           style={{
-            padding: "0.6rem 0.85rem",
-            borderRadius: "0.5rem",
-            background: themeColors?.surfaceSubtle || "rgba(255, 255, 255, 0.04)",
-            border: `1px solid ${themeColors?.borderSubtle || "rgba(255, 255, 255, 0.06)"}`,
+            padding: "0.65rem 0.875rem",
+            borderRadius: "var(--slz-radius-md, 0.5rem)",
+            background: themeColors?.surfaceSubtle || "#161b28",
+            border: `1px solid ${themeColors?.borderSubtle || "#1f2536"}`,
           }}
         >
-          <div style={{ color: themeColors?.textMuted || "#94a3b8", display: "flex", alignItems: "center", gap: "0.3rem" }}>
-            <Flame size={12} color="#f59e0b" />
-            Budget Burn Rate
+          <div style={{ color: themeColors?.textMuted || "#94a3b8", display: "flex", alignItems: "center", gap: "0.35rem", fontSize: "0.75rem" }}>
+            <Flame size={13} aria-hidden="true" />
+            Burn rate
           </div>
-          <div style={{ fontSize: "1.1rem", fontWeight: 700, color: burnRate > 1 ? "#ef4444" : "#10b981", marginTop: "0.2rem", fontFamily: "monospace" }}>
+          <div
+            className="slz-tabular"
+            style={{ fontSize: "1.125rem", fontWeight: 600, color: burnRate > 1 ? "#f87171" : "#34d399", marginTop: "0.2rem" }}
+          >
             {burnRate}x
           </div>
-          <div style={{ fontSize: "0.7rem", color: themeColors?.textMuted || "#94a3b8" }}>
-            {burnRate > 1 ? "Consuming budget too fast" : "Within normal limits"}
+          <div style={{ fontSize: "0.75rem", color: themeColors?.textMuted || "#94a3b8" }}>
+            {burnRate > 1 ? "Above budget pace" : "Within budget"}
           </div>
         </div>
 
         <div
           style={{
-            padding: "0.6rem 0.85rem",
-            borderRadius: "0.5rem",
-            background: themeColors?.surfaceSubtle || "rgba(255, 255, 255, 0.04)",
-            border: `1px solid ${themeColors?.borderSubtle || "rgba(255, 255, 255, 0.06)"}`,
+            padding: "0.65rem 0.875rem",
+            borderRadius: "var(--slz-radius-md, 0.5rem)",
+            background: themeColors?.surfaceSubtle || "#161b28",
+            border: `1px solid ${themeColors?.borderSubtle || "#1f2536"}`,
           }}
         >
-          <div style={{ color: themeColors?.textMuted || "#94a3b8", display: "flex", alignItems: "center", gap: "0.3rem" }}>
-            <Zap size={12} color="#38bdf8" />
-            Active Error Rate
+          <div style={{ color: themeColors?.textMuted || "#94a3b8", display: "flex", alignItems: "center", gap: "0.35rem", fontSize: "0.75rem" }}>
+            <Zap size={13} aria-hidden="true" />
+            Active error rate
           </div>
-          <div style={{ fontSize: "1.1rem", fontWeight: 700, color: summary?.errorRate && summary.errorRate > 0 ? "#f87171" : "#34d399", marginTop: "0.2rem", fontFamily: "monospace" }}>
-            {summary?.errorRate || 0}%
+          <div
+            className="slz-tabular"
+            style={{ fontSize: "1.125rem", fontWeight: 600, color: summary?.errorRate && summary.errorRate > 0 ? "#f87171" : "#34d399", marginTop: "0.2rem" }}
+          >
+            {summary?.errorRate ?? 0}%
           </div>
-          <div style={{ fontSize: "0.7rem", color: themeColors?.textMuted || "#94a3b8" }}>
-            Allowed max: {(100 - availabilityTarget).toFixed(2)}%
+          <div className="slz-tabular" style={{ fontSize: "0.75rem", color: themeColors?.textMuted || "#94a3b8" }}>
+            Max allowed {(100 - availabilityTarget).toFixed(2)}%
           </div>
         </div>
 
         <div
           style={{
-            padding: "0.6rem 0.85rem",
-            borderRadius: "0.5rem",
-            background: themeColors?.surfaceSubtle || "rgba(255, 255, 255, 0.04)",
-            border: `1px solid ${themeColors?.borderSubtle || "rgba(255, 255, 255, 0.06)"}`,
+            padding: "0.65rem 0.875rem",
+            borderRadius: "var(--slz-radius-md, 0.5rem)",
+            background: themeColors?.surfaceSubtle || "#161b28",
+            border: `1px solid ${themeColors?.borderSubtle || "#1f2536"}`,
           }}
         >
-          <div style={{ color: themeColors?.textMuted || "#94a3b8", display: "flex", alignItems: "center", gap: "0.3rem" }}>
-            <ShieldCheck size={12} color="#10b981" />
-            Compliance Status
+          <div style={{ color: themeColors?.textMuted || "#94a3b8", display: "flex", alignItems: "center", gap: "0.35rem", fontSize: "0.75rem" }}>
+            <ShieldCheck size={13} aria-hidden="true" />
+            Compliance
           </div>
-          <div style={{ fontSize: "1.1rem", fontWeight: 700, color: statusColor, marginTop: "0.2rem" }}>
+          <div style={{ fontSize: "1.125rem", fontWeight: 600, color: statusColor, marginTop: "0.2rem" }}>
             {status === "healthy" ? "Compliant" : status === "at_risk" ? "Warning" : "Breached"}
           </div>
-          <div style={{ fontSize: "0.7rem", color: themeColors?.textMuted || "#94a3b8" }}>
-            SRE Target {availabilityTarget}%
+          <div className="slz-tabular" style={{ fontSize: "0.75rem", color: themeColors?.textMuted || "#94a3b8" }}>
+            Target {availabilityTarget}%
           </div>
         </div>
       </div>

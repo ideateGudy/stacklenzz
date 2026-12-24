@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from "react";
 import { ObservabilitySnapshot, ObservabilityConfig } from "./types.js";
 import { generateMockSnapshot } from "./mock.js";
-import { RuntimeTheme, ThemeColors, RUNTIME_THEMES } from "./themes.js";
+import { RuntimeTheme, ThemeColors, RUNTIME_THEMES, getThemeCssVars } from "./themes.js";
+import { ensureStacklenzzStyles } from "./styles.js";
 import {
   ObservabilityStore,
   createObservabilityStore,
@@ -102,6 +103,7 @@ export function ObservabilityProvider({
   }, [endpoint, isMock, config.token]);
 
   useEffect(() => {
+    ensureStacklenzzStyles();
     fetchTelemetry();
 
     if (refreshIntervalMs > 0) {
@@ -233,9 +235,16 @@ export function ObservabilityProvider({
     ]
   );
 
+  const themeCssVars = useMemo(
+    () => getThemeCssVars(themeColors) as React.CSSProperties,
+    [themeColors]
+  );
+
   return (
     <ObservabilityContext.Provider value={value}>
-      {children}
+      <div className="slz-root" style={themeCssVars}>
+        {children}
+      </div>
     </ObservabilityContext.Provider>
   );
 }

@@ -136,15 +136,13 @@ export function ErrorInspector({ errors = [], globalBreadcrumbs = [], timeWindow
 
   return (
     <div
+      className="slz-card"
       style={{
-        background: themeColors?.cardBg || "rgba(15, 23, 42, 0.75)",
-        border: `1px solid ${themeColors?.cardBorder || "rgba(239, 68, 68, 0.2)"}`,
-        backdropFilter: "blur(16px)",
-        WebkitBackdropFilter: "blur(16px)",
-        borderRadius: "1.25rem",
-        padding: "1.25rem 1.5rem",
-        boxShadow: "0 20px 40px -15px rgba(0, 0, 0, 0.5)",
-        marginTop: "1.5rem",
+        background: themeColors?.cardBg || "#11141e",
+        border: `1px solid ${themeColors?.cardBorder || "#1f2536"}`,
+        borderRadius: "var(--slz-radius-lg, 0.75rem)",
+        padding: "1.25rem",
+        marginTop: "1.25rem",
         width: "100%",
         boxSizing: "border-box",
       }}
@@ -217,7 +215,6 @@ export function ErrorInspector({ errors = [], globalBreadcrumbs = [], timeWindow
                 fontSize: "0.75rem",
                 backgroundColor: viewMode === "errors" ? "#dc2626" : "transparent",
                 color: viewMode === "errors" ? "#ffffff" : (themeColors?.textMuted || "#94a3b8"),
-                boxShadow: viewMode === "errors" ? "0 4px 12px rgba(220, 38, 38, 0.4)" : "none",
               }}
             >
               Exceptions ({processedErrors.length})
@@ -234,7 +231,6 @@ export function ErrorInspector({ errors = [], globalBreadcrumbs = [], timeWindow
                 fontSize: "0.75rem",
                 backgroundColor: viewMode === "breadcrumbs" ? (themeColors?.accentSecondary || "#4f46e5") : "transparent",
                 color: viewMode === "breadcrumbs" ? "#ffffff" : (themeColors?.textMuted || "#94a3b8"),
-                boxShadow: viewMode === "breadcrumbs" ? `0 4px 12px ${themeColors?.glow || "rgba(79, 70, 229, 0.4)"}` : "none",
               }}
             >
               Live Breadcrumbs ({filteredGlobalBreadcrumbs.length})
@@ -322,14 +318,13 @@ export function ErrorInspector({ errors = [], globalBreadcrumbs = [], timeWindow
           >
             <span
               style={{
-                width: "0.5rem",
-                height: "0.5rem",
+                width: "0.45rem",
+                height: "0.45rem",
                 borderRadius: "50%",
                 backgroundColor: "#10b981",
-                boxShadow: "0 0 8px #10b981",
               }}
             />
-            Live Stream
+            Live stream
           </span>
         </div>
       </div>
@@ -347,12 +342,10 @@ export function ErrorInspector({ errors = [], globalBreadcrumbs = [], timeWindow
               <div
                 key={err.id}
                 style={{
-                  background: themeColors?.surfaceSubtle || "rgba(30, 41, 59, 0.4)",
-                  border: `1px solid ${themeColors?.borderSubtle || "rgba(255, 255, 255, 0.08)"}`,
-                  borderRadius: "0.75rem",
+                  background: themeColors?.surfaceSubtle || "#161b28",
+                  border: `1px solid ${themeColors?.borderSubtle || "#1f2536"}`,
+                  borderRadius: "var(--slz-radius-md, 0.5rem)",
                   overflow: "hidden",
-                  transition: "all 0.2s ease",
-                  boxShadow: "0 2px 8px rgba(0, 0, 0, 0.2)",
                   width: "100%",
                 }}
               >
