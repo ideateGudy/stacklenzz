@@ -69,13 +69,14 @@ jobs:
           fi
 
           if [ "$BUMP_TYPE" != "skip" ]; then
-            NEW_VER=$(npm version $BUMP_TYPE --no-git-tag-version)
-            echo "NEW_VERSION=$NEW_VER" >> $GITHUB_OUTPUT
+            npm version "$BUMP_TYPE" --no-git-tag-version --silent
+            NEW_VER="v$(node -p "require('./package.json').version")"
+            echo "NEW_VERSION=$NEW_VER" >> "$GITHUB_OUTPUT"
             git add package.json
             git commit -m "chore(mcp): release $NEW_VER"
             git push origin main
           else
-            echo "NEW_VERSION=$(node -p "require('./package.json').version")" >> $GITHUB_OUTPUT
+            echo "NEW_VERSION=v$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Build Package
