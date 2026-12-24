@@ -86,16 +86,47 @@ export const STACKLENZZ_TOOLS: McpTool[] = [
   },
 ];
 
-export async function fetchStats(customUrl?: string) {
-  const url = customUrl || process.env.STACKLENZZ_ENDPOINT || "http://localhost:5000/api/observability/stats";
-  const res = await fetch(url);
+interface StatsResponse {
+  service?: unknown;
+  summary?: { errorRate?: number; [key: string]: unknown };
+  runtime?: unknown;
+  slo?: unknown;
+  recentErrors?: unknown[];
+  dbCrashLogs?: unknown[];
+  http?: { topEndpoints?: Array<{ avgDurationMs?: number; [key: string]: unknown }> };
+  traces?: unknown[];
+}
+
+function validateEndpointUrl(rawUrl: string): string {
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    throw new Error(`Invalid Stacklenzz endpoint URL: ${rawUrl}`);
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new Error(`Unsupported endpoint protocol "${parsed.protocol}". Only http: and https: are allowed.`);
+  }
+  return parsed.toString();
+}
+
+function clampLimit(value: unknown, fallback: number, max = 100): number {
+  const num = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(num) || num <= 0) return fallback;
+  return Math.min(max, Math.floor(num));
+}
+
+export async function fetchStats(customUrl?: string): Promise<StatsResponse> {
+  const rawUrl = customUrl || process.env.STACKLENZZ_ENDPOINT || "http://localhost:5000/api/observability/stats";
+  const url = validateEndpointUrl(rawUrl);
+  const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
   if (!res.ok) {
     throw new Error(`Failed to query Stacklenzz telemetry at ${url} (HTTP ${res.status})`);
   }
-  return res.json();
+  return (await res.json()) as StatsResponse;
 }
 
-export async function executeTool(name: string, args: Record<string, any> = {}): Promise<any> {
+export async function executeTool(name: string, args: Record<string, unknown> = {}): Promise<unknown> {
   const knownTools = ["get_service_health", "get_recent_errors", "get_slow_endpoints", "get_recent_traces", "get_slo_status"];
   if (!knownTools.includes(name)) {
     return {
@@ -104,7 +135,8 @@ export async function executeTool(name: string, args: Record<string, any> = {}):
   }
 
   try {
-    const stats: any = await fetchStats(args.endpoint);
+    const endpoint = typeof args.endpoint === "string" ? args.endpoint : undefined;
+    const stats = await fetchStats(endpoint);
 
     switch (name) {
       case "get_service_health":
@@ -115,24 +147,27 @@ export async function executeTool(name: string, args: Record<string, any> = {}):
           slo: stats.slo,
         };
 
-      case "get_recent_errors":
-        const limit = args.limit || 10;
+      case "get_recent_errors": {
+        const limit = clampLimit(args.limit, 10);
         return {
           recentErrors: (stats.recentErrors || []).slice(0, limit),
           dbCrashLogs: (stats.dbCrashLogs || []).slice(0, limit),
         };
+      }
 
-      case "get_slow_endpoints":
+      case "get_slow_endpoints": {
         const top = [...(stats.http?.topEndpoints || [])]
           .sort((a, b) => (b.avgDurationMs || 0) - (a.avgDurationMs || 0))
           .slice(0, 10);
         return { slowEndpoints: top };
+      }
 
-      case "get_recent_traces":
-        const traceLimit = args.limit || 5;
+      case "get_recent_traces": {
+        const traceLimit = clampLimit(args.limit, 5);
         return {
           traces: (stats.traces || []).slice(0, traceLimit),
         };
+      }
 
       case "get_slo_status":
         return {
@@ -143,9 +178,9 @@ export async function executeTool(name: string, args: Record<string, any> = {}):
       default:
         throw new Error(`Unknown MCP tool: ${name}`);
     }
-  } catch (err: any) {
+  } catch (err: unknown) {
     return {
-      error: err.message || String(err),
+      error: err instanceof Error ? err.message : String(err),
     };
   }
 }

@@ -177,9 +177,9 @@ export async function runDashboardCommand(options: DashboardCommandOptions) {
     if (shouldInstall) {
       console.log(`\n📦 Installing dependencies using ${pc.bold(ctx.packageManager)}...`);
       try {
-        const { execSync } = await import("node:child_process");
-        const installCmd = `${ctx.packageManager} ${ctx.packageManager === "npm" ? "install" : "add"} @stacklenzz/ui lucide-react`;
-        execSync(installCmd, { stdio: "inherit", cwd });
+        const { execFileSync } = await import("node:child_process");
+        const installArgs = [ctx.packageManager === "npm" ? "install" : "add", "@stacklenzz/ui", "lucide-react"];
+        execFileSync(ctx.packageManager, installArgs, { stdio: "inherit", cwd });
         console.log(`${pc.green("✓")} Dependencies installed successfully!`);
         packagesInstalled = true;
       } catch (err) {
